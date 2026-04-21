@@ -1,42 +1,50 @@
 package EX4;
 
-
-
 import java.io.*;
 import java.util.*;
 
 public class FileUtil {
 
-    public static List<Integer> readNumbers(String path) {
-        List<Integer> list = new ArrayList<>();
+    private static final String LOG_FILE = "error.log";
 
-        
-        try (BufferedReader reader = new BufferedReader(new FileReader(path))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                line = line.trim();
-                if (line.isEmpty()) continue;
-                list.add(Integer.parseInt(line));
+    public static List<Integer> readNumbers(String filePath) {
+        List<Integer> numbers = new LinkedList<>();
+
+        try {
+            BufferedReader br = new BufferedReader(new FileReader(filePath));
+            String currentLine;
+
+            while ((currentLine = br.readLine()) != null) {
+                processLine(currentLine, numbers);
             }
+
+            br.close();
 
         } catch (IOException e) {
-          
-            try (FileWriter fw = new FileWriter("error.log", true)) {
-                fw.write("I/O error: " + e.getMessage() + "\n");
-            } catch (IOException logEx) {
-                
-                logEx.printStackTrace();
-            }
-
-        } catch (NumberFormatException e) {
-           
-            try (FileWriter fw = new FileWriter("error.log", true)) {
-                fw.write("Format invalide dans le fichier: " + e.getMessage() + "\n");
-            } catch (IOException logEx) {
-                logEx.printStackTrace();
-            }
+            logError("Erreur de lecture fichier : " + e.getMessage());
         }
 
-        return list;
+        return numbers;
+    }
+
+    private static void processLine(String line, List<Integer> numbers) {
+        String cleaned = line.trim();
+
+        if (cleaned.length() == 0) return;
+
+        try {
+            numbers.add(Integer.valueOf(cleaned));
+        } catch (NumberFormatException e) {
+            logError("Valeur non valide : " + cleaned);
+        }
+    }
+
+    private static void logError(String message) {
+        try (BufferedWriter bw = new BufferedWriter(new FileWriter(LOG_FILE, true))) {
+            bw.write(message);
+            bw.newLine();
+        } catch (IOException e) {
+            System.err.println("Erreur lors de l'écriture du log");
+        }
     }
 }
